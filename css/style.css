@@ -1310,3 +1310,242 @@ kbd {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Příspěvek na provoz ---------- */
+
+.masthead-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+/* Trvalý odkaz v hlavičce: vidí ho každý hned po příchodu */
+.support-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px 7px 11px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--red-ink);
+  text-decoration: none;
+  background: var(--card);
+  border: 1.5px solid color-mix(in srgb, var(--red) 45%, transparent);
+  border-radius: 999px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.support-pill svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.support-pill:hover {
+  color: var(--paper);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.support-pill:hover svg {
+  fill: currentColor;
+}
+
+/* Velká výzva pod kolem pro ty, které kvíz baví */
+.support {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 18px 28px;
+  margin-top: 26px;
+  padding: 26px 28px 24px 32px;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    repeating-linear-gradient(-45deg, var(--red) 0 10px, transparent 10px 16px) border-box;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  animation: pop-in 0.35s var(--ease-out);
+}
+
+.support[hidden] {
+  display: none;
+}
+
+.support-kicker {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red-ink);
+}
+
+.support-title {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(24px, 4vw, 30px);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.support-body,
+.support-thanks {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.support-thanks {
+  display: none;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.support.is-thanked .support-body {
+  display: none;
+}
+
+.support.is-thanked .support-thanks {
+  display: block;
+}
+
+.support-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 210px;
+}
+
+.btn-support {
+  height: 54px;
+  color: #fff;
+  text-decoration: none;
+  background: var(--red);
+  box-shadow: 0 10px 22px -12px var(--red);
+}
+
+.btn-support:hover {
+  background: var(--red-ink);
+}
+
+.support-note {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-donate {
+  color: var(--red-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-donate:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Podpis AIdventu 2026 (den 14), převzatý ze snippety/aidvent-podpis.html v projektu advent26 */
+.aidvent-row {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 6px !important;
+}
+
+a.aidvent-signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-inline-size: 100%;
+  min-block-size: 2.65rem;
+  box-sizing: border-box;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #d2c8b6;
+  border-radius: 0.35rem;
+  background: #f3ecdc;
+  color: #1c1a17;
+  font: 600 0.8125rem/1.2 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+.aidvent-signature__mark {
+  flex: none;
+  color: #c4301c;
+  font: italic 700 1.45rem/1 Caveat, "Segoe Print", "Bradley Hand", cursive;
+  transform: rotate(-8deg);
+}
+
+.aidvent-signature__credit {
+  display: block;
+  margin-top: 0.12rem;
+  color: #52473d;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+a.aidvent-signature:hover .aidvent-signature__title {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a.aidvent-signature:focus-visible {
+  outline: 2px solid #c4301c;
+  outline-offset: 2px;
+}
+
+/* Přepínač AI v nastavení */
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.field-check input {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--red);
+}
+
+@media (max-width: 640px) {
+  .masthead-side {
+    width: 100%;
+  }
+
+  .support {
+    grid-template-columns: 1fr;
+    padding: 22px 18px 18px;
+  }
+
+  .support-actions {
+    min-width: 0;
+  }
+}

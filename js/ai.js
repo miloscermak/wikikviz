@@ -1,140 +1,77 @@
 /*
- * Volitelný režim s AI (Gemini, vlastní API klíč hráče).
- * Model vybere dvě fakta z hesla a vymyslí třetí, smyšlené tvrzení.
- * Každé pravdivé tvrzení musí doložit doslovnou citací z hesla. Citace ověřujeme,
- * aby se mezi „pravdy“ nedostala halucinace.
+ * Kola s AI. Prohlížeč pošle serverové funkci (netlify/functions/kolo.mjs) jen název hesla.
+ * Funkce si text stáhne z Wikipedie, nechá jazykový model vybrat dvě fakta a vymyslet lež
+ * a pravdivá tvrzení ověří citací z hesla. Klíč k modelu drží server, hráč žádný nepotřebuje.
  */
 const AI = (() => {
-  const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
-  // Alias na nejnovější model Flash. Kdyby přestal existovat, najdeme jiný přes seznam modelů.
-  const DEFAULT_MODEL = "gemini-flash-latest";
-  const MODEL_STORAGE_KEY = "wikikviz.geminiModel";
+  const ENDPOINT = "/api/kolo";
+  const TIMEOUT_MS = 25000;
 
-  function normalize(str) {
-    return String(str)
-      .toLowerCase()
-      .replace(/[„“”"'«»‚‘’]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+  // Po otevření přímo z disku serverová funkce neexistuje
+  const supported = location.protocol === "http:" || location.protocol === "https:";
+
+  // permanent: AI kola do konce návštěvy vypneme (chybí funkce nebo klíč, došel kredit)
+  // silent: hráči nic nehlásíme, prostě hraje bez AI
+  function aiError(message, { permanent = false, silent = false, credit = false } = {}) {
+    return Object.assign(new Error(message), { permanent, silent, credit });
   }
 
-  // Je citace opravdu v textu hesla? Tolerujeme drobné odchylky (interpunkce, mezery).
-  function isQuoted(quote, text) {
-    const q = normalize(quote);
-    const t = normalize(text);
-    if (q.length < 25) return false;
-    if (t.includes(q)) return true;
-    const words = q.split(" ");
-    if (words.length < 6) return false;
-    let hits = 0;
-    let total = 0;
-    for (let i = 0; i + 3 <= words.length; i++) {
-      total++;
-      if (t.includes(words.slice(i, i + 3).join(" "))) hits++;
+  function errorFor(status, code) {
+    if (status === 402 || code === "credit") {
+      return aiError("Kredit na kola s AI došel.", { permanent: true, credit: true });
     }
-    return hits / total >= 0.75;
-  }
-
-  async function request(model, apiKey, body) {
-    return fetch(`${API_BASE}/models/${model}:generateContent`, {
-      method: "POST",
-      // Klíč posíláme v hlavičce, ne v URL, aby nezůstával v historii a logech
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(body)
-    });
-  }
-
-  // Najde dostupný model Flash, když alias nefunguje
-  async function discoverModel(apiKey) {
-    const resp = await fetch(`${API_BASE}/models?pageSize=200`, { headers: { "x-goog-api-key": apiKey } });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    const flash = (data.models || [])
-      .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
-      .map((m) => m.name.replace(/^models\//, ""))
-      .filter((name) => /flash/.test(name) && !/lite|image|tts|live|audio|thinking|exp|preview/.test(name))
-      .sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
-    return flash[0] || null;
-  }
-
-  function buildPrompt(article, text, avoid) {
-    const english = article.lang === "en";
-    const avoidBlock = avoid.length
-      ? `\nTato fakta už ve hře padla, vyber jiná:\n${avoid.map((a) => `- ${a}`).join("\n")}\n`
-      : "";
-    return `Jsi redaktor vědomostní hry „Dvě pravdy, jedna lež“. Dostaneš text hesla z Wikipedie „${article.title}“.
-
-Úkol:
-1. Vyber z textu DVA zajímavé, méně známé a jasně ověřitelné fakty. Každý přepiš jako jednu samostatně srozumitelnou větu (100–170 znaků).
-2. Ke každému faktu přidej doslovnou citaci z textu (zkopírovaný úsek 40–200 znaků), která ho dokládá.
-3. Vymysli TŘETÍ tvrzení, které je nepravdivé, ale zní stejně věcně a věrohodně. Musí se týkat stejného tématu, mít podobnou délku a stejný styl. Nesmí být v rozporu s obecně známými fakty tak očividně, aby se dalo snadno uhodnout.
-4. Napiš 1–2 věty vysvětlení, proč je třetí tvrzení nepravdivé a jak to bylo doopravdy (pokud to text uvádí).
-${english ? "Tvrzení piš anglicky, vysvětlení česky." : "Piš přirozenou, kultivovanou češtinou."}
-${avoidBlock}
-Vrať POUZE JSON:
-{"truth1": "...", "quote1": "...", "truth2": "...", "quote2": "...", "lie": "...", "explanation": "..."}
-
-TEXT HESLA:
-${text}`;
-  }
-
-  function parseJson(raw) {
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
-    return JSON.parse(cleaned);
-  }
-
-  async function buildRound(article, apiKey, { avoid = [] } = {}) {
-    // Modelu posíláme jen souvislý text, bez seznamů literatury a odkazů
-    const text = Generator.proseParagraphs(article.extract).join("\n").slice(0, 9000);
-    const body = {
-      contents: [{ parts: [{ text: buildPrompt(article, text, avoid) }] }],
-      generationConfig: { temperature: 0.9, responseMimeType: "application/json" }
-    };
-
-    let model = localStorage.getItem(MODEL_STORAGE_KEY) || DEFAULT_MODEL;
-    let resp = await request(model, apiKey, body);
-    if (resp.status === 404) {
-      const found = await discoverModel(apiKey);
-      if (found) {
-        model = found;
-        localStorage.setItem(MODEL_STORAGE_KEY, model);
-        resp = await request(model, apiKey, body);
-      }
+    // Na Netlify chybí klíč, nebo funkce na tomhle serveru vůbec neběží (místní náhled)
+    if (code === "no-key" || ([404, 405, 501].includes(status) && !code)) {
+      return aiError("", { permanent: true, silent: true });
     }
+    if (status === 429) return aiError("Hrajete rychleji, než AI stíhá.");
+    if (code === "unverified") return aiError("AI tentokrát nedoložila fakta citací z hesla.");
+    if (code === "short" || code === "not-found") return aiError("", { silent: true });
+    return aiError("AI teď neodpovídá.");
+  }
 
-    if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
-      throw new Error("Gemini odmítlo API klíč. Zkontrolujte ho v Nastavení.");
-    }
-    if (resp.status === 429) throw new Error("Gemini má teď vyčerpaný limit dotazů.");
-    if (!resp.ok) throw new Error(`Gemini vrátilo chybu ${resp.status}.`);
+  async function buildRound(article, { avoid = [], signal } = {}) {
+    // Vlastní časový limit, navázaný na zrušení celého požadavku
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const onAbort = () => controller.abort();
+    signal?.addEventListener("abort", onAbort);
 
-    const data = await resp.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    let parsed;
+    let resp;
     try {
-      parsed = parseJson(raw);
-    } catch {
-      throw new Error("Gemini vrátilo odpověď v nečekaném formátu.");
+      resp = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: article.title, lang: article.lang, avoid }),
+        signal: controller.signal
+      });
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      throw aiError("AI teď neodpovídá.");
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
     }
 
-    const { truth1, truth2, quote1, quote2, lie, explanation } = parsed;
-    if (![truth1, truth2, lie].every((s) => typeof s === "string" && s.trim().length > 20)) {
-      throw new Error("Gemini nevrátilo tři použitelná tvrzení.");
-    }
-    if (!isQuoted(quote1 || "", article.extract) || !isQuoted(quote2 || "", article.extract)) {
-      throw new Error("Gemini nedoložilo fakta citací z hesla.");
-    }
+    let data = {};
+    try {
+      data = await resp.json();
+    } catch { /* chybová odpověď nemusí být JSON */ }
+    if (!resp.ok) throw errorFor(resp.status, data.error);
+
+    const [first, second] = data.truths || [];
+    if (!first || !second || !data.lie) throw aiError("AI vrátila neúplné kolo.");
 
     return {
       claims: Generator.shuffle([
-        { text: truth1.trim(), isLie: false, quote: quote1.trim() },
-        { text: truth2.trim(), isLie: false, quote: quote2.trim() },
-        { text: lie.trim(), isLie: true }
+        { text: first.text, isLie: false, quote: first.quote },
+        { text: second.text, isLie: false, quote: second.quote },
+        { text: data.lie, isLie: true }
       ]),
-      explanation: (explanation || "Tohle tvrzení si vymyslela AI tak, aby znělo stejně věrohodně jako fakta z Wikipedie.").trim(),
-      facts: [truth1.trim(), truth2.trim()]
+      explanation: data.explanation || "Tohle tvrzení si vymyslela AI tak, aby znělo stejně věrohodně jako fakta z Wikipedie.",
+      facts: [first.text, second.text]
     };
   }
 
-  return { buildRound };
+  return { supported, buildRound };
 })();

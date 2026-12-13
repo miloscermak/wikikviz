@@ -8,10 +8,18 @@
 
   const STORAGE = {
     lang: "wikikviz.lang",
-    apiKey: "wikikviz.geminiKey",
+    ai: "wikikviz.ai",                 // "off", když hráč AI kola vypnul
     best: "wikikviz.bestStreak",
-    seen: "wikikviz.seenCurated"
+    seen: "wikikviz.seenCurated",
+    supported: "wikikviz.supported"    // kdy hráč naposledy klikl na příspěvek
   };
+
+  // Stripe Payment Link pro dobrovolný příspěvek (stejný jako u projektu SLOVO)
+  const DONATE_URL = "https://buy.stripe.com/dRmcN50xf2So7eybO93ZK00";
+  // Velkou výzvu k příspěvku ukážeme, až hráč odehraje tolik kol
+  const SUPPORT_AFTER_ROUNDS = 3;
+  // Kdo na příspěvek klikl, toho výzvou dva měsíce neotravujeme
+  const SUPPORT_QUIET_DAYS = 60;
 
   const store = {
     get(key) {
@@ -25,12 +33,11 @@
     }
   };
 
-  // Převzetí nastavení z první verze kvízu
-  [["wiki_lie_gemini_key", STORAGE.apiKey], ["wiki_lie_lang", STORAGE.lang]].forEach(([oldKey, newKey]) => {
-    const value = store.get(oldKey);
-    if (value !== null && store.get(newKey) === null) store.set(newKey, value);
-    store.remove(oldKey);
-  });
+  // Převzetí jazyka z první verze kvízu. Vlastní klíče ke Gemini už hra nepoužívá,
+  // tak je z prohlížeče smažeme, aby tam zbytečně neležely.
+  const oldLang = store.get("wiki_lie_lang");
+  if (oldLang !== null && store.get(STORAGE.lang) === null) store.set(STORAGE.lang, oldLang);
+  ["wiki_lie_lang", "wiki_lie_gemini_key", "wikikviz.geminiKey", "wikikviz.geminiModel"].forEach(store.remove);
 
   /* ---------- Prvky stránky ---------- */
 
@@ -65,9 +72,11 @@
     settingsBtn: $("settingsBtn"),
     settingsDialog: $("settingsDialog"),
     langSelect: $("langSelect"),
-    apiKeyInput: $("apiKeyInput"),
+    aiToggle: $("aiToggle"),
     modeStatus: $("modeStatus"),
-    resetStatsBtn: $("resetStatsBtn")
+    resetStatsBtn: $("resetStatsBtn"),
+    support: $("support"),
+    supportLater: $("supportLater")
   };
 
   /* ---------- Stav ---------- */
@@ -78,7 +87,9 @@
 
   const state = {
     lang: store.get(STORAGE.lang) || "cs",
-    apiKey: store.get(STORAGE.apiKey) || "",
+    aiEnabled: store.get(STORAGE.ai) !== "off",
+    aiDown: !AI.supported,       // AI kola nejsou k dispozici (z disku, bez klíče, došel kredit)
+    supportDismissed: false,     // hráč výzvu k příspěvku v této návštěvě zavřel
     best: Number(store.get(STORAGE.best)) || 0,
     seen: loadSeen(),            // ručně připravené otázky, které hráč už někdy viděl
     score: { correct: 0, total: 0, streak: 0 },
@@ -294,7 +305,7 @@
     el.sourceBadge.dataset.kind = "loading";
     el.roundCounter.textContent = "";
     if (!keepMedia) el.topicMedia.innerHTML = `<span class="monogram is-skeleton"></span>`;
-    el.question.textContent = state.apiKey ? "Vybírám fakta a vymýšlím lež…" : "Vybírám věty…";
+    el.question.textContent = useAi() ? "Vybírám fakta a vymýšlím lež…" : "Vybírám věty…";
     el.claims.innerHTML = [0, 1, 2].map(() => `
       <li><div class="claim is-skeleton" aria-hidden="true">
         <span class="claim-num"></span>
@@ -331,7 +342,7 @@
   function canPlayMore() {
     if (state.curatedIndex >= 0) return true;
     if (!state.article) return false;
-    return Boolean(state.apiKey) || Generator.canBuild(state.article);
+    return useAi() || Generator.canBuild(state.article);
   }
 
   function renderVerdict(round) {
@@ -384,6 +395,7 @@
     updateStats(true);
     reveal(round);
     renderVerdict(round);
+    if (state.score.total >= SUPPORT_AFTER_ROUNDS) showSupport();
     el.nextBtn.focus({ preventScroll: true });
     window.requestAnimationFrame(() => {
       el.verdict.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
@@ -441,17 +453,18 @@
   async function playArticleRound(id) {
     const article = state.article;
     let round = null;
-    let aiProblem = "";
+    let aiProblem = null;
 
-    if (state.apiKey) {
+    if (useAi()) {
       try {
-        const ai = await AI.buildRound(article, state.apiKey, { avoid: article.aiFacts });
+        const ai = await AI.buildRound(article, { avoid: article.aiFacts, signal: state.abort.signal });
         if (!isCurrent(id)) return;
         article.aiFacts.push(...ai.facts);
         round = { kind: "ai", claims: ai.claims, explanation: ai.explanation };
       } catch (err) {
-        if (!isCurrent(id)) return;
-        aiProblem = err.message || "AI kolo se nepovedlo.";
+        if (err.name === "AbortError" || !isCurrent(id)) return;
+        if (err.permanent) state.aiDown = true;
+        aiProblem = err;
       }
     }
 
@@ -471,7 +484,13 @@
     round.roundNo = state.roundNo;
     round.picked = null;
     showRound(round);
-    if (aiProblem) showNotice(`${aiProblem} Tohle kolo proto hrajete bez AI.`, "info");
+
+    if (aiProblem?.credit) {
+      showNotice(`${aiProblem.message} Hrajete teď bez AI, kvíz ale funguje dál. Doplnit kredit pomůže příspěvek dole pod kolem.`, "info");
+      showSupport({ force: true });
+    } else if (aiProblem && !aiProblem.silent) {
+      showNotice(`${aiProblem.message || "AI kolo se nepovedlo."} Tohle kolo proto hrajete bez AI.`, "info");
+    }
   }
 
   async function playLive(query, { fromPool = false, random = false, category = null } = {}) {
@@ -513,7 +532,7 @@
     }
     if (!state.article) return;
     const id = beginRequest();
-    if (state.apiKey) showLoading(state.article.title, { keepMedia: true });
+    if (useAi()) showLoading(state.article.title, { keepMedia: true });
     try {
       await playArticleRound(id);
     } catch (err) {
@@ -552,8 +571,9 @@
       playRandom();
       return;
     }
+    // Ručně připravenou otázku zahrajeme jen poprvé, pak už jde téma živě z Wikipedie
     const curated = Topics.findCurated(query);
-    if (curated >= 0 && !state.apiKey) playCurated(curated);
+    if (curated >= 0 && !state.played.has(`c:${curated}`)) playCurated(curated);
     else playLive(query);
   }
 
@@ -714,17 +734,36 @@
 
   /* ---------- Nastavení ---------- */
 
+  function useAi() {
+    return state.aiEnabled && !state.aiDown;
+  }
+
   function updateModeStatus() {
     const wiki = state.lang === "cs" ? "česká Wikipedie" : "anglická Wikipedie";
-    el.modeStatus.textContent = state.apiKey
-      ? `Teď hrajete: ${wiki} + lži od Gemini.`
-      : `Teď hrajete: ${wiki}, bez AI.`;
+    let mode = "lži vymýšlí AI";
+    if (!state.aiEnabled) mode = "bez AI";
+    else if (state.aiDown) mode = "bez AI (AI kola teď nejsou k dispozici)";
+    el.modeStatus.textContent = `Teď hrajete: ${wiki}, ${mode}.`;
   }
 
   function syncSettings() {
     el.langSelect.value = state.lang;
-    el.apiKeyInput.value = state.apiKey;
+    el.aiToggle.checked = state.aiEnabled;
     updateModeStatus();
+  }
+
+  /* ---------- Výzva k příspěvku ---------- */
+
+  function recentlySupported() {
+    const last = Number(store.get(STORAGE.supported)) || 0;
+    return Date.now() - last < SUPPORT_QUIET_DAYS * 86400000;
+  }
+
+  // Velká výzva se ukáže hráčům, které kvíz baví (odehráli pár kol), nebo když došel kredit
+  function showSupport({ force = false } = {}) {
+    if (!el.support.hidden) return;
+    if (!force && (state.supportDismissed || recentlySupported())) return;
+    el.support.hidden = false;
   }
 
   /* ---------- Události ---------- */
@@ -801,11 +840,28 @@
     updateModeStatus();
   });
 
-  el.apiKeyInput.addEventListener("input", () => {
-    state.apiKey = el.apiKeyInput.value.trim();
-    if (state.apiKey) store.set(STORAGE.apiKey, state.apiKey);
-    else store.remove(STORAGE.apiKey);
+  el.aiToggle.addEventListener("change", () => {
+    state.aiEnabled = el.aiToggle.checked;
+    if (state.aiEnabled) store.remove(STORAGE.ai);
+    else store.set(STORAGE.ai, "off");
     updateModeStatus();
+  });
+
+  // Odkazy na příspěvek: v hlavičce, ve výzvě a v patičce
+  document.querySelectorAll("[data-donate]").forEach((link) => {
+    link.href = DONATE_URL;
+    link.addEventListener("click", () => {
+      store.set(STORAGE.supported, String(Date.now()));
+      if (link.closest("#support")) {
+        el.support.classList.add("is-thanked");
+        el.supportLater.textContent = "Zavřít";
+      }
+    });
+  });
+
+  el.supportLater.addEventListener("click", () => {
+    state.supportDismissed = true;
+    el.support.hidden = true;
   });
 
   el.resetStatsBtn.addEventListener("click", () => {

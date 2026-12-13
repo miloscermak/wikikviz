@@ -20,6 +20,7 @@
         <h1 class="wordmark">Dvě pravdy, <em>jedna lež</em></h1>
         <p class="tagline">Wikipedie nelže. Tedy dvakrát ze tří.</p>
       </div>
+      <div class="masthead-side">
       <dl class="stats" aria-label="Skóre">
         <div class="stat">
           <dt>Skóre</dt>
@@ -34,6 +35,11 @@
           <dd id="statBest">0</dd>
         </div>
       </dl>
+      <a class="support-pill" data-donate target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3Z"/></svg>
+        Podpořit kvíz
+      </a>
+      </div>
     </header>
 
     <section class="search-panel" aria-label="Výběr tématu">
@@ -101,6 +107,20 @@
           </div>
         </section>
       </article>
+
+      <aside class="support" id="support" aria-labelledby="supportTitle" hidden>
+        <div class="support-text">
+          <p class="support-kicker">Baví vás to?</p>
+          <h2 class="support-title" id="supportTitle">Podpořte provoz kvízu</h2>
+          <p class="support-body">Kvíz je zdarma, bez reklam a bez registrace. Lži v něm vymýšlí umělá inteligence a každé takové kolo platím já. Stojí jen pár haléřů, jenže kol jsou tisíce. Když přispějete třeba padesátikorunou, zaplatíte tisíce dalších kol pro sebe i pro ostatní.</p>
+          <p class="support-thanks">Díky! Každý příspěvek jde na provoz kvízu.</p>
+        </div>
+        <div class="support-actions">
+          <a class="btn btn-support" data-donate target="_blank" rel="noopener">Přispět na provoz ↗</a>
+          <button type="button" class="btn btn-ghost" id="supportLater">Teď ne</button>
+          <p class="support-note">Bezpečná platba přes Stripe</p>
+        </div>
+      </aside>
     </main>
 
     <footer class="footer">
@@ -109,8 +129,21 @@
         <span class="dot">·</span> <kbd>N</kbd> nové téma
         <span class="dot">·</span> <kbd>/</kbd> hledat
       </p>
-      <button type="button" class="link-btn" id="settingsBtn">Nastavení</button>
+      <p class="footer-links">
+        <button type="button" class="link-btn" id="settingsBtn">Nastavení</button>
+        <span class="dot">·</span>
+        <a class="footer-donate" data-donate target="_blank" rel="noopener">Přispět na provoz ↗</a>
+      </p>
       <p class="license">Texty z <a href="https://cs.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedie</a> pod licencí CC BY-SA 4.0</p>
+      <p class="aidvent-row">
+        <a class="aidvent-signature" href="https://aidvent.inspiruj.se/" target="_blank" rel="noopener">
+          <span class="aidvent-signature__mark" aria-hidden="true">AI</span>
+          <span>
+            <span class="aidvent-signature__title">AIdvent 2026 · den 14 <span aria-hidden="true">↗</span></span>
+            <span class="aidvent-signature__credit">Projekt Miloše Čermáka a Inspiruj.se</span>
+          </span>
+        </a>
+      </p>
     </footer>
   </div>
 
@@ -129,14 +162,14 @@
         </select>
       </label>
 
-      <label class="field">
-        <span class="field-label">Gemini API klíč <span class="optional">nepovinné</span></span>
-        <input type="password" id="apiKeyInput" class="field-input" placeholder="AIza…" autocomplete="off" spellcheck="false">
+      <label class="field field-check">
+        <input type="checkbox" id="aiToggle">
+        <span>Lži vymýšlí umělá inteligence</span>
       </label>
 
       <div class="field-help">
-        <p><strong>Bez klíče</strong> hra vezme z hesla tři skutečné věty a v jedné nenápadně změní údaj: rok, číslo, místo nebo měsíc. Hledáte tu pozměněnou.</p>
-        <p><strong>S klíčem</strong> lež vymýšlí jazykový model Gemini. Pravdivá tvrzení musí doložit citací z hesla, jinak hra přepne na režim bez AI. Klíč zůstává jen v tomto prohlížeči.</p>
+        <p><strong>S AI</strong> vybere jazykový model z hesla dvě fakta a třetí tvrzení si vymyslí. Pravdivá tvrzení musí doložit citací z hesla, jinak hra kolo složí bez AI.</p>
+        <p><strong>Bez AI</strong> hra vezme z hesla tři skutečné věty a v jedné nenápadně změní údaj: rok, číslo, místo nebo měsíc. Hledáte tu pozměněnou.</p>
         <p class="mode-status" id="modeStatus"></p>
       </div>
 

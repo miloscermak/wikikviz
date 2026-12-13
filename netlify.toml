@@ -1,0 +1,15 @@
+[build]
+  publish = "."
+
+# Serverová funkce pro kola s AI (adresa /api/kolo).
+# esbuild do ní přibalí js/generator.js, ze kterého bere čištění textu hesla.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
