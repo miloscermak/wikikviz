@@ -7,3 +7,6 @@ node_modules/
 
 # Místní build Netlify (netlify build / netlify dev)
 .netlify/
+
+# Snímky a záznamy z prohlížeče Playwright
+.playwright-mcp/
