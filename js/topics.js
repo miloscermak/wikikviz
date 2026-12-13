@@ -219,26 +219,26 @@ const Topics = (() => {
     dejiny: [
       "Bitva na Bílé hoře", "Mnichovská dohoda", "Operace Anthropoid", "Pražské jaro",
       "Invaze vojsk Varšavské smlouvy do Československa", "Pád Berlínské zdi", "Velká francouzská revoluce",
-      "Havárie jaderné elektrárny Černobyl", "Velký požár Londýna", "Husitské války", "Zlatá bula sicilská",
-      "Kubánská raketová krize"
+      "Černobylská havárie", "Velký požár Londýna", "Husitské války", "Zlatá bula sicilská",
+      "Karibská krize"
     ],
     veda: [
       "Otto Wichterle", "Isaac Newton", "Galileo Galilei", "Ada Lovelace", "Stephen Hawking",
-      "Gregor Johann Mendel", "Penicilin", "Sputnik 1", "Hubbleův vesmírný teleskop", "Černá díra",
+      "Gregor Mendel", "Penicilin", "Sputnik 1", "Hubbleův vesmírný dalekohled", "Černá díra",
       "Tyrannosaurus", "Jaroslav Heyrovský"
     ],
     kultura: [
       "Mona Lisa", "Wolfgang Amadeus Mozart", "Antonín Dvořák", "Bedřich Smetana", "Karel Čapek",
       "Alfons Mucha", "Frida Kahlo", "Miloš Forman", "Charlie Chaplin", "The Beatles", "Elvis Presley",
-      "Harry Potter", "Kytice (Erben)", "Jan Werich"
+      "Harry Potter", "Kytice (sbírka)", "Jan Werich"
     ],
     mista: [
-      "Pražský orloj", "Karlův most", "Pražský hrad", "Eiffelova věž", "Socha Svobody", "Velká čínská zeď",
+      "Staroměstský orloj", "Karlův most", "Pražský hrad", "Eiffelova věž", "Socha Svobody", "Velká čínská zeď",
       "Stonehenge", "Tádž Mahal", "Machu Picchu", "Koloseum", "Mount Everest", "Sněžka", "Pompeje"
     ],
     sport: [
       "Pelé", "Usain Bolt", "Michael Jordan", "Roger Federer", "Martina Navrátilová", "Věra Čáslavská",
-      "Jaromír Jágr", "Dominik Hašek", "Tour de France", "Wimbledon", "Olympijské hry", "Mistrovství světa ve fotbale"
+      "Jaromír Jágr", "Dominik Hašek", "Tour de France", "Wimbledon (tenis)", "Olympijské hry", "Mistrovství světa ve fotbale"
     ]
   };
 
