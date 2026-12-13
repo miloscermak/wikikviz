@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dvě pravdy, jedna lež · kvíz z Wikipedie</title>
+  <meta name="description" content="Vědomostní kvíz nad libovolným heslem z Wikipedie. Dvě věty jsou pravdivé, jedna lže. Poznáte, která?">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1a17'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-style='italic' text-anchor='middle' fill='%23f5f0e6'%3E2%2B1%3C/text%3E%3Cpath d='M14 50h36' stroke='%23d9432a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <p class="kicker">Kvíz z Wikipedie</p>
+        <h1 class="wordmark">Dvě pravdy, <em>jedna lež</em></h1>
+        <p class="tagline">Wikipedie nelže. Tedy dvakrát ze tří.</p>
+      </div>
+      <dl class="stats" aria-label="Skóre">
+        <div class="stat">
+          <dt>Skóre</dt>
+          <dd id="statScore">0/0</dd>
+        </div>
+        <div class="stat">
+          <dt>Série</dt>
+          <dd id="statStreak">0</dd>
+        </div>
+        <div class="stat">
+          <dt>Rekord</dt>
+          <dd id="statBest">0</dd>
+        </div>
+      </dl>
+    </header>
+
+    <section class="search-panel" aria-label="Výběr tématu">
+      <form class="search" id="searchForm" role="search" autocomplete="off">
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input
+            id="topicInput"
+            class="search-input"
+            type="text"
+            placeholder="Osobnost, událost, místo… cokoli z Wikipedie"
+            role="combobox"
+            aria-label="Téma z Wikipedie"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="suggestList"
+            spellcheck="false"
+            enterkeyhint="go"
+          >
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <ul id="suggestList" class="suggest" role="listbox" aria-label="Návrhy hesel" hidden></ul>
+        </div>
+        <div class="search-actions">
+          <button type="submit" class="btn btn-primary" id="playBtn">Hrát</button>
+          <button type="button" class="btn btn-secondary" id="randomBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>
+            Náhodné téma
+          </button>
+        </div>
+      </form>
+      <div class="categories" id="categories">
+        <span class="categories-label">Náhodně z kategorie</span>
+      </div>
+    </section>
+
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden>
+      <span class="notice-text" id="noticeText"></span>
+      <button type="button" class="notice-close" id="noticeClose" aria-label="Zavřít hlášku">×</button>
+    </div>
+
+    <main class="stage" id="stage">
+      <article class="round" id="round" hidden>
+        <header class="topic">
+          <div class="topic-media" id="topicMedia" aria-hidden="true"></div>
+          <div class="topic-text">
+            <p class="topic-meta">
+              <span class="badge" id="sourceBadge"></span>
+              <span class="round-counter" id="roundCounter"></span>
+            </p>
+            <h2 class="topic-title" id="topicTitle"></h2>
+            <p class="topic-desc" id="topicDesc"></p>
+          </div>
+        </header>
+
+        <p class="question" id="question"></p>
+        <ol class="claims" id="claims"></ol>
+
+        <section class="verdict" id="verdict" aria-live="polite" hidden>
+          <h3 class="verdict-title" id="verdictTitle"></h3>
+          <div class="verdict-body" id="verdictBody"></div>
+          <div class="verdict-actions">
+            <button type="button" class="btn btn-primary" id="nextBtn">Nové téma <kbd>N</kbd></button>
+            <button type="button" class="btn btn-secondary" id="moreBtn" hidden>Další kolo na stejné téma</button>
+            <a class="wiki-link" id="wikiLink" href="#" target="_blank" rel="noopener noreferrer">Celé heslo na Wikipedii ↗</a>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <p class="shortcuts">
+        <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> tip
+        <span class="dot">·</span> <kbd>N</kbd> nové téma
+        <span class="dot">·</span> <kbd>/</kbd> hledat
+      </p>
+      <button type="button" class="link-btn" id="settingsBtn">Nastavení</button>
+      <p class="license">Texty z <a href="https://cs.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedie</a> pod licencí CC BY-SA 4.0</p>
+    </footer>
+  </div>
+
+  <dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+    <form method="dialog" class="dialog-form">
+      <header class="dialog-head">
+        <h2 id="settingsTitle">Nastavení</h2>
+        <button class="dialog-x" value="close" aria-label="Zavřít">×</button>
+      </header>
+
+      <label class="field">
+        <span class="field-label">Jazyk Wikipedie</span>
+        <select id="langSelect" class="field-input" autofocus>
+          <option value="cs">Česká</option>
+          <option value="en">Anglická</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Gemini API klíč <span class="optional">nepovinné</span></span>
+        <input type="password" id="apiKeyInput" class="field-input" placeholder="AIza…" autocomplete="off" spellcheck="false">
+      </label>
+
+      <div class="field-help">
+        <p><strong>Bez klíče</strong> hra vezme z hesla tři skutečné věty a v jedné nenápadně změní údaj: rok, číslo, místo nebo měsíc. Hledáte tu pozměněnou.</p>
+        <p><strong>S klíčem</strong> lež vymýšlí jazykový model Gemini. Pravdivá tvrzení musí doložit citací z hesla, jinak hra přepne na režim bez AI. Klíč zůstává jen v tomto prohlížeči.</p>
+        <p class="mode-status" id="modeStatus"></p>
+      </div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn btn-ghost" id="resetStatsBtn">Vynulovat skóre a rekord</button>
+        <button class="btn btn-primary" value="close">Hotovo</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <noscript><p class="noscript">Kvíz potřebuje zapnutý JavaScript.</p></noscript>
+
+  <script src="js/topics.js" defer></script>
+  <script src="js/generator.js" defer></script>
+  <script src="js/wiki.js" defer></script>
+  <script src="js/ai.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
