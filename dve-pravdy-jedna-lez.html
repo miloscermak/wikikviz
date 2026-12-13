@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dvě pravdy, jedna lež — Wikipedie</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-subtle: #f3f1ec;
+      --ink: #1a1917;
+      --ink-secondary: #5a5750;
+      --ink-muted: #848077;
+      --border: #e3dfd7;
+      --border-strong: #c8c2b7;
+      --accent: #1d4e89;
+      --accent-hover: #153c6b;
+      --accent-soft: #eef4fa;
+      --truth: #236b44;
+      --truth-bg: #eef7f1;
+      --truth-border: #b8dcc6;
+      --lie: #a63429;
+      --lie-bg: #fdf1f0;
+      --lie-border: #e7b8b3;
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 6px;
+      --max-w: 760px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    /* Header */
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(26px, 4.5vw, 34px);
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--ink-secondary);
+      font-size: 14.5px;
+      max-width: 52ch;
+    }
+
+    .scoreboard {
+      display: flex;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      border-left: 1px solid var(--border);
+      padding-left: 18px;
+    }
+
+    .score-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .score-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .score-value {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 1px;
+    }
+
+    /* Search & Controls */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      flex: 1 1 260px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-family: var(--sans);
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 18px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--ink-secondary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chips-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .settings-toggle {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .settings-toggle:hover {
+      color: var(--accent);
+    }
+
+    /* Settings Drawer */
+    .settings-drawer {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .settings-drawer.open {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .settings-input, .settings-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    .settings-note {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Status & Loading */
+    .status-bar {
+      display: none;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+    }
+
+    .status-bar.visible {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-bar.error {
+      background: var(--lie-bg);
+      border-color: var(--lie-border);
+      color: var(--lie);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Game Stage */
+    .game-stage {
+      display: none;
+    }
+
+    .game-stage.visible {
+      display: block;
+    }
+
+    .topic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topic-title {
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .topic-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink-secondary);
+    }
+
+    .prompt-line {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      margin: 0 0 18px;
+    }
+
+    /* Claim Cards */
+    .claims-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .claim-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 14px;
+      align-items: start;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .claim-card:hover:not(:disabled) {
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(29, 78, 137, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .claim-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .claim-card:disabled {
+      cursor: default;
+    }
+
+    .claim-index {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .claim-body {
+      min-width: 0;
+    }
+
+    .claim-text {
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.52;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .claim-tag {
+      display: none;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Revealed states */
+    .claim-card.is-truth {
+      background: var(--surface);
+      border-color: var(--truth-border);
+      opacity: 0.88;
+    }
+
+    .claim-card.is-truth .claim-index {
+      background: var(--truth-bg);
+      border-color: var(--truth-border);
+      color: var(--truth);
+    }
+
+    .claim-card.is-truth .claim-tag {
+      display: block;
+      color: var(--truth);
+    }
+
+    .claim-card.is-lie {
+      background: var(--lie-bg);
+      border-color: var(--lie);
+      border-width: 1.5px;
+      opacity: 1;
+    }
+
+    .claim-card.is-lie .claim-index {
+      background: var(--lie);
+      border-color: var(--lie);
+      color: #ffffff;
+    }
+
+    .claim-card.is-lie .claim-tag {
+      display: block;
+      color: var(--lie);
+      font-weight: 600;
+    }
+
+    .claim-card.is-user-wrong {
+      border-color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      opacity: 1;
+    }
+
+    .claim-card.is-user-correct {
+      background: var(--truth-bg);
+      border-color: var(--truth);
+      border-width: 1.5px;
+      opacity: 1;
+    }
+
+    .claim-card.is-user-correct .claim-index {
+      background: var(--truth);
+      border-color: var(--truth);
+      color: #ffffff;
+    }
+
+    .claim-card.is-user-correct .claim-tag {
+      display: block;
+      color: var(--truth);
+      font-weight: 600;
+    }
+
+    /* Verdict Box */
+    .verdict-box {
+      display: none;
+      margin-top: 20px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: var(--radius);
+    }
+
+    .verdict-box.visible {
+      display: block;
+    }
+
+    .verdict-box.correct {
+      border-left-color: var(--truth);
+    }
+
+    .verdict-box.wrong {
+      border-left-color: var(--lie);
+    }
+
+    .verdict-headline {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    .verdict-box.correct .verdict-headline {
+      color: var(--truth);
+    }
+
+    .verdict-box.wrong .verdict-headline {
+      color: var(--lie);
+    }
+
+    .verdict-explanation {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .verdict-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .wiki-link {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .wiki-link:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    .next-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 42px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 10.5px;
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        padding: 22px 14px 48px;
+      }
+
+      .scoreboard {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
+        width: 100%;
+      }
+
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .claim-card {
+        padding: 15px;
+        gap: 12px;
+      }
+
+      .claim-text {
+        font-size: 16.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div>
+        <div class="kicker">Wikipedie · Ověřování faktů</div>
+        <h1>Dvě pravdy, jedna lež</h1>
+        <p class="subtitle">Zadejte osobnost nebo historickou událost. Dvě věty pocházejí z Wikipedie, třetí je vymyšlená. Poznáte která?</p>
+      </div>
+      <div class="scoreboard" aria-label="Skóre">
+        <div class="score-item">
+          <span class="score-label">Správně</span>
+          <span class="score-value" id="scoreCorrect">0/0</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">Série</span>
+          <span class="score-value" id="scoreStreak">0</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls-panel" aria-label="Výběr tématu">
+      <form class="search-form" id="searchForm">
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="topicInput"
+            class="search-input"
+            placeholder="Např. Karel IV., Potopení Titaniku, Václav Havel..."
+            autocomplete="off"
+            aria-label="Osobnost nebo událost"
+          >
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Hrát</button>
+        <button type="button" class="btn btn-secondary" id="randomBtn">Náhodné téma</button>
+      </form>
+
+      <div class="quick-row">
+        <div class="chips" id="quickChips">
+          <span class="chips-label">Tipy:</span>
+        </div>
+        <button type="button" class="settings-toggle" id="settingsToggle" aria-expanded="false">
+          Nastavení (Wikipedie / AI)
+        </button>
+      </div>
+
+      <div class="settings-drawer" id="settingsDrawer">
+        <div>
+          Pro vlastní témata z Wikipedie lze zadat vlastní <strong>Gemini API klíč</strong> (uloží se pouze lokálně v prohlížeči), aby vymyšlenou větu tvořil jazykový model. Bez klíče funguje 16 kurátorovaných témat offline a libovolná další hesla přes živou Wikipedii s lokální úpravou faktu.
+        </div>
+        <div class="settings-grid">
+          <div>
+            <label class="field-label" for="apiKeyInput">Gemini API klíč (volitelné)</label>
+            <input type="password" id="apiKeyInput" class="settings-input" placeholder="AIza...">
+          </div>
+          <div>
+            <label class="field-label" for="wikiLangSelect">Jazyk Wikipedie</label>
+            <select id="wikiLangSelect" class="settings-select">
+              <option value="cs">Česká (cs)</option>
+              <option value="en">Anglická (en)</option>
+            </select>
+          </div>
+        </div>
+        <p class="settings-note" id="settingsStatus">Režim: Kurátorovaná banka + živá Wikipedie (lokální generátor).</p>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar" role="status" aria-live="polite">
+      <span id="statusText"></span>
+    </div>
+
+    <main class="game-stage" id="gameStage">
+      <div class="topic-header">
+        <h2 class="topic-title" id="topicTitle"></h2>
+        <div class="topic-meta">
+          <span class="mode-pill" id="modeBadge"></span>
+          <button type="button" class="btn btn-ghost" id="forceLiveBtn" style="display:none;">Zkusit živou Wikipedii</button>
+        </div>
+      </div>
+
+      <p class="prompt-line">Vyberte jedno tvrzení, které je podle vás <strong>vymyšlené</strong>:</p>
+
+      <div class="claims-list" id="claimsList"></div>
+
+      <div class="verdict-box" id="verdictBox" aria-live="polite">
+        <h3 class="verdict-headline" id="verdictHeadline"></h3>
+        <p class="verdict-explanation" id="verdictExplanation"></p>
+        <div class="verdict-actions">
+          <a class="wiki-link" id="wikiLink" href="#" target="_blank" rel="noopener noreferrer">Otevřít heslo na Wikipedii &rarr;</a>
+          <div class="next-actions">
+            <button type="button" class="btn btn-primary" id="nextRandomBtn">Další náhodné téma</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Klávesové zkratky: <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> pro výběr, <span class="kbd">N</span> další téma</span>
+      <span>Zdroj dat: Wikipedie (CC BY-SA)</span>
+    </footer>
+  </div>
+
+  <script>
+    const CURATED_TOPICS = [
+      {
+        title: "Karel IV.",
+        aliases: ["karel iv", "karel 4", "karel ctvrty"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Karel_IV.",
+        truths: [
+          "Při křtu dostal jméno Václav a teprve při biřmování ve Francii přijal jméno Karel po svém strýci a kmotrovi, králi Karlu IV. Sličném.",
+          "Ovládal pět jazyků, konkrétně češtinu, němčinu, francouzštinu, italštinu a latinu, a jako první středověký panovník sepsal vlastní životopis."
+        ],
+        lie: "Během pobytu v Paříži si zlomil zápěstí na rytířském turnaji, a proto musel po zbytek života podepisovat královské listiny levou rukou.",
+        explanation: "Karel IV. si sice při turnaji v Itálii roku 1350 vážně poranil krční páteř a čelist, ale historka o zlomeném zápěstí v Paříži a podepisování levou rukou je vymyšlená."
+      },
+      {
+        title: "Nikola Tesla",
+        aliases: ["tesla", "nikola tesla"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Nikola_Tesla",
+        truths: [
+          "V mládí krátce studoval na pražské univerzitě, kde navštěvoval přednášky z filozofie, ale pro nedostatek financí nebyl řádně zapsán.",
+          "Trpěl silnou obsesí číslem tři, takže před vstupem do budovy ji často třikrát obešel a při jídle používal přesně osmnáct ubrousků."
+        ],
+        lie: "V roce 1903 podal v New Yorku patent na bezdrátový elektrický holicí strojek, který však nikdy nevstoupil do sériové výroby kvůli vysoké ceně.",
+        explanation: "Tesla držel stovky patentů v oblasti elektrotechniky, bezdrátový elektrický holicí strojek si však v roce 1903 nikdy nepatentoval."
+      },
+      {
+        title: "Marie Curie-Skłodowská",
+        aliases: ["marie curie", "curie", "marie curie sklodowska", "marie sklodowska"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Marie_Curie-Sk%C5%82odowsk%C3%A1",
+        truths: [
+          "Dodnes zůstává jediným člověkem v historii, který získal Nobelovu cenu ve dvou různých přírodovědných oborech, a to za fyziku i za chemii.",
+          "Její laboratorní zápisníky jsou stále natolik radioaktivní, že jsou uloženy v olověných schránkách a badatelé k nim smí jen v ochranném oděvu."
+        ],
+        lie: "Po získání druhé Nobelovy ceny odmítla nabídku na profesuru v Cambridge, protože univerzita trvala na tom, aby přednášela v angličtině.",
+        explanation: "Marie Curie-Skłodowská působila celý život na Sorbonně v Paříži; nabídku na profesuru v Cambridge s podmínkou angličtiny nikdy nedostala."
+      },
+      {
+        title: "Franz Kafka",
+        aliases: ["kafka", "franz kafka"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Franz_Kafka",
+        truths: [
+          "Velkou část dospělého života pracoval jako úředník v Dělnické úrazové pojišťovně v Praze, kde se zabýval bezpečností práce v továrnách.",
+          "Před svou smrtí požádal přítele Maxe Broda, aby spálil všechny jeho nevydané rukopisy, ten však jeho přání vědomě nesplnil a dílo vydal."
+        ],
+        lie: "Během studií práv si přivydělával jako noční korektor jízdních řádů pro rakouské dráhy, což podle životopisců inspirovalo atmosféru románu Zámek.",
+        explanation: "Kafka pracoval v pojišťovnách Assicurazioni Generali a v Dělnické úrazové pojišťovně; jako korektor železničních jízdních řádů nikdy nepůsobil."
+      },
+      {
+        title: "Přistání na Měsíci (Apollo 11)",
+        aliases: ["apollo 11", "pristani na mesici", "mesic", "neil armstrong"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Apollo_11",
+        truths: [
+          "Když se lunární modul Eagle chystal k přistání, zbývalo posádce v nádržích palivo už jen zhruba na pětadvacet sekund řízeného letu.",
+          "Po návratu na Zemi museli všichni tři astronauti strávit jednadvacet dní v karanténě pro případ, že by z Měsíce přivezli neznámé mikroorganismy."
+        ],
+        lie: "Neil Armstrong při výstupu omylem upustil na měsíční povrch náhradní čočku fotoaparátu, kterou musel Buzz Aldrin vyzvednout pomocí kleští.",
+        explanation: "Žádná upuštěná čočka fotoaparátu se během výstupu na Měsíc neřešila — jde o zcela vymyšlenou příhodu."
+      },
+      {
+        title: "Potopení Titaniku",
+        aliases: ["titanic", "titanik", "potopeni titaniku"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Titanic",
+        truths: [
+          "Čtvrtý komín parníku byl ve skutečnosti jen maketa pro lepší estetický dojem a sloužil pouze k odvětrávání lodních kuchyní a strojovny.",
+          "Lodi chyběly dalekohledy pro hlídku ve vraním hnízdě, protože klíč od skříňky s nimi si omylem odnesl důstojník odvelený těsně před vyplutím."
+        ],
+        lie: "Krátce před nárazem do ledovce nechal kapitán Smith vypnout venkovní osvětlení palub, aby hlídky v mlze lépe rozeznaly obrysy kry na hladině.",
+        explanation: "V noci potopení Titaniku nebyla mlha (noc byla jasná a bezměsíčná) a kapitán Smith venkovní osvětlení palub nevypínal."
+      },
+      {
+        title: "Jaroslav Hašek",
+        aliases: ["hasek", "jaroslav hasek", "svejk"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Jaroslav_Ha%C5%A1ek",
+        truths: [
+          "V roce 1911 založil recesistickou Stranu mírného pokroku v mezích zákona, za niž kandidoval v Praze a sliboval voličům znárodnění domovníka.",
+          "Během pobytu v sovětském Rusku se stal komisařem Rudé armády a vydával noviny v několika jazycích, než se roku 1920 vrátil do Československa."
+        ],
+        lie: "Poslední nedokončenou kapitolu Švejka nadiktoval v Lipnici nad Sázavou svému lékaři na zadní stranu receptu jen dva dny před svou smrtí.",
+        explanation: "Hašek sice v Lipnici diktoval Švejka písaři Klimentu Štěpánkovi, ale historka o diktování lékaři na zadní stranu receptu je smyšlená."
+      },
+      {
+        title: "Leonardo da Vinci",
+        aliases: ["leonardo", "da vinci", "leonardo da vinci"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Leonardo_da_Vinci",
+        truths: [
+          "Většinu svých soukromých poznámek a náčrtů zapisoval zrcadlovým písmem zprava doleva, pravděpodobně proto, že byl levák a nerozmazával si inkoust.",
+          "V roce 1482 se ucházel o službu u milánského vévody dopisem, v němž se představil především jako vojenský inženýr a malířství zmínil až na konci."
+        ],
+        lie: "Během pobytu ve Florencii navrhl pro rodinu Medicejů mechanickou loutnu poháněnou vodním kolem, která dokázala sama přehrát dvě krátké melodie.",
+        explanation: "Leonardo sice navrhl několik originálních hudebních nástrojů, ale mechanickou loutnu poháněnou vodním kolem pro Mediceje nikdy nevytvořil."
+      },
+      {
+        title: "Emil Zátopek",
+        aliases: ["zatopek", "emil zatopek"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Emil_Z%C3%A1topek",
+        truths: [
+          "Na letních olympijských hrách v Helsinkách roku 1952 vyhrál běh na pět i deset kilometrů a přidal zlato v maratonu, který tehdy běžel poprvé.",
+          "Svou slavnou zlatou medaili z Helsinek věnoval v roce 1966 australskému běžci Ronu Clarkeovi, který navzdory světovým rekordům olympiádu nikdy nevyhrál."
+        ],
+        lie: "V zimních měsících trénoval vytrvalost tak, že běhal s batohem plným mokrého písku po zasněžené sjezdovce v Beskydech v těžkých vojenských botách.",
+        explanation: "Zátopek skutečně trénoval v těžkých vojenských botách a nosíval na zádech manželku Danu, ale batoh s mokrým pískem na sjezdovce v Beskydech je vymyšlený."
+      },
+      {
+        title: "Sametová revoluce",
+        aliases: ["sametova revoluce", "17 listopad", "1989"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Sametov%C3%A1_revoluce",
+        truths: [
+          "Studentská demonstrace 17. listopadu byla původně oficiálně povolenou pietní akcí k padesátému výročí uzavření českých vysokých škol nacisty.",
+          "Název sametová revoluce začali jako první používat zahraniční novináři, kteří tak ocenili, že pád komunistického režimu proběhl bez krveprolití."
+        ],
+        lie: "Během generální stávky 27. listopadu se na dvě hodiny zastavila i výroba v pivovaru v Plzni, kde sládci vyvěsili na varnu československou vlajku.",
+        explanation: "Generální stávka 27. listopadu skutečně trvala dvě hodiny, konkrétní historka o zastavení varny a vlajce v plzeňském pivovaru je ale vymyšlená."
+      },
+      {
+        title: "Albert Einstein",
+        aliases: ["einstein", "albert einstein"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Albert_Einstein",
+        truths: [
+          "V roce 1952 dostal oficiální nabídku stát se druhým prezidentem Izraele, kterou však zdvořile odmítl s tím, že mu chybí zkušenosti s lidmi.",
+          "Nobelovu cenu za fyziku nezískal za teorii relativity, ale za vysvětlení fotoelektrického jevu a za zásluhy o rozvoj teoretické fyziky."
+        ],
+        lie: "Během ročního působení na německé univerzitě v Praze si oblíbil hraní šachů v kavárně Slavia, kde pravidelně prohrával s místním vrchním.",
+        explanation: "Einstein v Praze v letech 1911–1912 skutečně působil, ale pravidelné šachové partie s vrchním v kavárně Slavia jsou smyšlené."
+      },
+      {
+        title: "Alan Turing",
+        aliases: ["turing", "alan turing"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Alan_Turing",
+        truths: [
+          "Kromě průkopnické práce v informatice byl vynikajícím vytrvalostním běžcem a v roce 1947 zaběhl maraton jen o jedenáct minut pomaleji než vítěz olympiády.",
+          "Během druhé světové války působil v britském Bletchley Parku, kde zásadně přispěl k prolomení německé šifry Enigma pomocí stroje zvaného Bombe."
+        ],
+        lie: "Po válce krátce pracoval jako poradce pro britskou poštu, kde navrhl mechanický třídič dopisů schopný rozpoznávat poštovní směrovací čísla.",
+        explanation: "Turing po válce pracoval v National Physical Laboratory a v Manchesteru; poštovní směrovací čísla byla v Británii zavedena až po jeho smrti."
+      },
+      {
+        title: "Pražská defenestrace (1618)",
+        aliases: ["defenestrace", "prazska defenestrace", "1618"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Pra%C5%BEsk%C3%A1_defenestrace_(1618)",
+        truths: [
+          "Oba královští místodržící i písař Filip Fabricius pád z okna Starého královského paláce přežili a Fabricius byl později za věrnost povýšen do šlechtického stavu.",
+          "Katolická propaganda tehdy vysvětlovala zázračné přežití zásahem andělů, zatímco protestanté tvrdili, že pád zbrzdilo hnojiště pod okny hradu."
+        ],
+        lie: "Jednoho z místodržících zachytil při pádu železný držák na pochodně, takže si při dopadu na zem pouze vymkl kotník a okamžitě utekl pěšky na Malou Stranu.",
+        explanation: "Slavata si při pádu vážně poranil hlavu a ostatní mu pomohli do Lobkovického paláce; železný držák na pochodně a útěk s vymknutým kotníkem jsou vymyšlené."
+      },
+      {
+        title: "Charles Darwin",
+        aliases: ["darwin", "charles darwin"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Charles_Darwin",
+        truths: [
+          "Předtím než nastoupil na loď Beagle jako přírodovědec, studoval v Edinburghu medicínu, ale studia zanechal mimo jiné kvůli odporu k tehdejším operacím.",
+          "Vydání svého klíčového díla O původu druhů odkládal téměř dvacet let a publikoval ho až poté, co k podobné teorii dospěl nezávisle Alfred Russel Wallace."
+        ],
+        lie: "Z plavby po Galapágách si přivezl živého leguána mořského, kterého choval ve vyhřívaném skleníku svého domu v Downu ještě dalších šest let.",
+        explanation: "Darwin leguány mořské na Galapágách pozoroval, ale žádného si domů do skleníku v Downu nepřivezl ani nechoval."
+      },
+      {
+        title: "Božena Němcová",
+        aliases: ["nemcova", "bozena nemcova"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Bo%C5%BEena_N%C4%9Bmcov%C3%A1",
+        truths: [
+          "Ačkoli je považována za zakladatelku moderní české prózy, ve skutečnosti strávila část dětství v německojazyčném prostředí a první dopisy psala německy.",
+          "Její nejznámější dílo Babička vyšlo poprvé roku 1855 ve čtyřech sešitech v době, kdy spisovatelka trpěla těžkou chudobou a ztrátou nejstaršího syna."
+        ],
+        lie: "Během pobytu na Slovensku se naučila vázat knihy a několik prvních výtisků svých pohádek vlastnoručně svázala do lněného plátna pro své přátele.",
+        explanation: "Němcová na Slovensku sbírala lidové pohádky a písně, ale knihařství se nikdy neučila ani vlastní výtisky nesvazovala."
+      },
+      {
+        title: "Bitva u Slavkova",
+        aliases: ["slavkov", "bitva u slavkova", "austerlitz", "napoleon"],
+        wikiUrl: "https://cs.wikipedia.org/wiki/Bitva_u_Slavkova",
+        truths: [
+          "Napoleon schválně oslabil své pravé křídlo, aby spojenecká vojska vylákal ze strategicky výhodných Prateckých výšin, které pak rychle obsadil.",
+          "Historka o tisících ruských vojáků utopených po rozstřílení ledu na Žatčanském rybníku byla z velké části Napoleonovou propagandou a obětí bylo jen několik."
+        ],
+        lie: "Před začátkem bitvy nechal francouzský maršál Davout rozdat svým pěšákům vlněné rukavice ukořistěné den předtím ze zásobovacího vozu v Brně.",
+        explanation: "Davoutův sbor dorazil ke Slavkovu po vyčerpávajícím nuceném pochodu z Vídně, nikoli s ukořistěnými rukavicemi z Brna."
+      }
+    ];
+
+    const state = {
+      correct: 0,
+      total: 0,
+      streak: 0,
+      answered: false,
+      currentRound: null,
+      lastCuratedIndex: -1,
+      apiKey: localStorage.getItem("wiki_lie_gemini_key") || "",
+      wikiLang: localStorage.getItem("wiki_lie_lang") || "cs"
+    };
+
+    const el = {
+      searchForm: document.getElementById("searchForm"),
+      topicInput: document.getElementById("topicInput"),
+      submitBtn: document.getElementById("submitBtn"),
+      randomBtn: document.getElementById("randomBtn"),
+      quickChips: document.getElementById("quickChips"),
+      settingsToggle: document.getElementById("settingsToggle"),
+      settingsDrawer: document.getElementById("settingsDrawer"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      wikiLangSelect: document.getElementById("wikiLangSelect"),
+      settingsStatus: document.getElementById("settingsStatus"),
+      statusBar: document.getElementById("statusBar"),
+      statusText: document.getElementById("statusText"),
+      gameStage: document.getElementById("gameStage"),
+      topicTitle: document.getElementById("topicTitle"),
+      modeBadge: document.getElementById("modeBadge"),
+      forceLiveBtn: document.getElementById("forceLiveBtn"),
+      claimsList: document.getElementById("claimsList"),
+      verdictBox: document.getElementById("verdictBox"),
+      verdictHeadline: document.getElementById("verdictHeadline"),
+      verdictExplanation: document.getElementById("verdictExplanation"),
+      wikiLink: document.getElementById("wikiLink"),
+      nextRandomBtn: document.getElementById("nextRandomBtn"),
+      scoreCorrect: document.getElementById("scoreCorrect"),
+      scoreStreak: document.getElementById("scoreStreak")
+    };
+
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setStatus(message, { loading = false, error = false } = {}) {
+      if (!message) {
+        el.statusBar.className = "status-bar";
+        el.statusText.innerHTML = "";
+        return;
+      }
+      el.statusBar.className = "status-bar visible" + (error ? " error" : "");
+      el.statusText.innerHTML = loading
+        ? `<span style="display:inline-flex;align-items:center;gap:10px;"><span class="spinner"></span><span>${escapeHtml(message)}</span></span>`
+        : escapeHtml(message);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateSettingsUI() {
+      el.apiKeyInput.value = state.apiKey;
+      el.wikiLangSelect.value = state.wikiLang;
+      if (state.apiKey.trim()) {
+        el.settingsStatus.textContent = `Režim: Živá Wikipedie (${state.wikiLang}) + Gemini AI pro vymyšlená tvrzení.`;
+      } else {
+        el.settingsStatus.textContent = `Režim: 16 kurátorovaných témat offline + živá Wikipedie (${state.wikiLang}) s lokální úpravou faktu.`;
+      }
+    }
+
+    function updateScoreUI() {
+      el.scoreCorrect.textContent = `${state.correct}/${state.total}`;
+      el.scoreStreak.textContent = String(state.streak);
+    }
+
+    function renderQuickChips() {
+      const sample = ["Karel IV.", "Nikola Tesla", "Potopení Titaniku", "Franz Kafka", "Alan Turing", "Václav Havel"];
+      sample.forEach((name) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = name;
+        btn.addEventListener("click", () => {
+          el.topicInput.value = name;
+          startTopic(name);
+        });
+        el.quickChips.appendChild(btn);
+      });
+    }
+
+    function findCuratedTopic(query) {
+      const q = normalizeText(query);
+      if (!q) return null;
+      return CURATED_TOPICS.find((t) => {
+        if (normalizeText(t.title) === q) return true;
+        return t.aliases.some((a) => normalizeText(a) === q || (q.length >= 4 && normalizeText(t.title).includes(q)));
+      }) || null;
+    }
+
+    function buildRoundFromData({ title, wikiUrl, truths, lie, explanation, modeLabel, canForceLive = false }) {
+      const claims = shuffle([
+        { text: truths[0], isLie: false },
+        { text: truths[1], isLie: false },
+        { text: lie, isLie: true }
+      ]);
+
+      state.currentRound = {
+        title,
+        wikiUrl,
+        claims,
+        explanation,
+        modeLabel,
+        canForceLive
+      };
+      state.answered = false;
+      renderRound();
+    }
+
+    function renderRound() {
+      const round = state.currentRound;
+      if (!round) return;
+
+      setStatus("");
+      el.topicTitle.textContent = round.title;
+      el.modeBadge.textContent = round.modeLabel;
+      el.forceLiveBtn.style.display = round.canForceLive ? "inline-flex" : "none";
+      el.verdictBox.className = "verdict-box";
+      el.claimsList.innerHTML = "";
+
+      const letters = ["A", "B", "C"];
+      round.claims.forEach((claim, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "claim-card";
+        card.dataset.index = String(idx);
+        card.innerHTML = `
+          <span class="claim-index">${letters[idx]}</span>
+          <span class="claim-body">
+            <p class="claim-text">${escapeHtml(claim.text)}</p>
+            <span class="claim-tag"></span>
+          </span>
+        `;
+        card.addEventListener("click", () => handleGuess(idx));
+        el.claimsList.appendChild(card);
+      });
+
+      el.gameStage.classList.add("visible");
+    }
+
+    function handleGuess(chosenIndex) {
+      if (state.answered || !state.currentRound) return;
+      state.answered = true;
+
+      const round = state.currentRound;
+      const chosenClaim = round.claims[chosenIndex];
+      const isCorrect = chosenClaim.isLie;
+
+      state.total += 1;
+      if (isCorrect) {
+        state.correct += 1;
+        state.streak += 1;
+      } else {
+        state.streak = 0;
+      }
+      updateScoreUI();
+
+      const cards = el.claimsList.querySelectorAll(".claim-card");
+      cards.forEach((card, idx) => {
+        card.disabled = true;
+        const claim = round.claims[idx];
+        const tag = card.querySelector(".claim-tag");
+        const charCount = claim.text.length;
+
+        if (claim.isLie) {
+          card.classList.add(isCorrect ? "is-user-correct" : "is-lie");
+          tag.textContent = isCorrect
+            ? `Vymyšlené tvrzení · Váš tip byl správný (${charCount} znaků)`
+            : `Vymyšlené tvrzení · Tohle byla lež (${charCount} znaků)`;
+        } else {
+          card.classList.add("is-truth");
+          if (idx === chosenIndex) {
+            card.classList.add("is-user-wrong");
+            tag.textContent = `Pravda z Wikipedie · Váš tip (${charCount} znaků)`;
+          } else {
+            tag.textContent = `Pravda z Wikipedie (${charCount} znaků)`;
+          }
+        }
+      });
+
+      el.verdictBox.className = "verdict-box visible " + (isCorrect ? "correct" : "wrong");
+      el.verdictHeadline.textContent = isCorrect
+        ? "Správně — odhalili jste vymyšlené tvrzení."
+        : "Vedle — vybrané tvrzení je pravdivé.";
+      el.verdictExplanation.textContent = round.explanation;
+      el.wikiLink.href = round.wikiUrl;
+    }
+
+    /* Live Wikipedia API */
+    async function fetchWikipediaArticle(query, lang) {
+      const apiBase = `https://${lang}.wikipedia.org/w/api.php`;
+      const searchUrl = `${apiBase}?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=3&format=json&origin=*`;
+      const searchResp = await fetch(searchUrl);
+      if (!searchResp.ok) throw new Error("Nepodařilo se spojit s Wikipedií.");
+      const searchData = await searchResp.json();
+      const hits = searchData?.query?.search || [];
+      if (!hits.length) throw new Error(`Na Wikipedii (${lang}) nebylo nalezeno heslo pro „${query}“.`);
+
+      const bestTitle = hits[0].title;
+      const extractUrl = `${apiBase}?action=query&prop=extracts|info&explaintext=1&inprop=url&titles=${encodeURIComponent(bestTitle)}&format=json&origin=*`;
+      const extractResp = await fetch(extractUrl);
+      if (!extractResp.ok) throw new Error("Nepodařilo se stáhnout obsah hesla z Wikipedie.");
+      const extractData = await extractResp.json();
+      const pages = extractData?.query?.pages || {};
+      const page = Object.values(pages)[0];
+      if (!page || !page.extract || page.extract.length < 250) {
+        throw new Error(`Heslo „${bestTitle}“ na Wikipedii je příliš krátké pro vytvoření hry.`);
+      }
+
+      return {
+        title: page.title,
+        url: page.fullurl || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`,
+        extract: page.extract
+      };
+    }
+
+    /* Gemini AI generation (optional when API key provided) */
+    async function generateWithGemini(article, apiKey, lang) {
+      const langInstruction = lang === "en" ? "Write in English." : "Piš v přirozené, kultivované češtině.";
+      const prompt = `Jsi redaktor vědomostní hry "Dvě pravdy, jedna lež".
+Dostaneš text hesla z Wikipedie k tématu "${article.title}".
+
+Úkol:
+1. Najdi v textu DVA zajímavé, méně zřejmé a jasně ověřitelné fakty. Každý fakt musí být PŘESNĚ JEDNA věta (cca 100 až 155 znaků), samostatně srozumitelná bez kontextu.
+2. Vymysli TŘETÍ tvrzení, které je zcela nepravdivé (smyšlené), ale zní stejně věcně, encyklopedicky a sebevědomě jako první dvě. Musí být také PŘESNĚ JEDNA věta a délkou odpovídat dvěma pravdivým větám (rozdíl max ±15 znaků).
+3. Přidej stručné vysvětlení (1–2 věty), v čem je třetí tvrzení vymyšlené.
+${langInstruction}
+
+Vrať POUZE platný JSON v tomto formátu:
+{
+  "truth1": "první pravdivá věta.",
+  "truth2": "druhá pravdivá věta.",
+  "lie": "vymyšlená věta stejné délky.",
+  "explanation": "krátké vysvětlení, proč je třetí věta nepravdivá."
+}
+
+TEXT Z WIKIPEDIE:
+${article.extract.slice(0, 7500)}`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.85,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => "");
+        throw new Error(`Gemini API vrátilo chybu (${resp.status}). Zkontrolujte API klíč. ${errText.slice(0, 120)}`);
+      }
+
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error("Gemini nevrátilo žádnou odpověď.");
+
+      const parsed = JSON.parse(rawText);
+      if (!parsed.truth1 || !parsed.truth2 || !parsed.lie) {
+        throw new Error("Odpověď z Gemini nemá očekávanou strukturu.");
+      }
+
+      return {
+        truths: [parsed.truth1.trim(), parsed.truth2.trim()],
+        lie: parsed.lie.trim(),
+        explanation: (parsed.explanation || "Třetí tvrzení si model vymyslel tak, aby znělo stejně věrohodně jako fakta z Wikipedie.").trim()
+      };
+    }
+
+    /* Local Zero-Config Wikipedia Extractor & Factual Perturbation Engine */
+    function splitSentences(text) {
+      // Remove section headings and parenthetical phonetic transcriptions
+      const cleaned = text
+        .replace(/^==+.*?==+$/gm, "\n")
+        .replace(/\[\d+\]/g, "")
+        .replace(/\([^()]{0,60}výslovnost[^()]*\)/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      // Protect common Czech/English abbreviations & ordinal numbers from splitting
+      const protectedText = cleaned
+        .replace(/\b(tzv|např|tj|mj|apod|atd|aj|sv|dr|prof|ing|mgr|judr|mudr|phdr|č|r|st|stol|př|n|l|ml|st|ul|str|cca|resp|vs|Mr|Mrs|Dr|St|Jr|Sr)\./gi, "$1<DOT>")
+        .replace(/\b([IVXLCDM]{1,5})\./g, "$1<DOT>")
+        .replace(/(\d{1,2})\.\s+(ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince|století|roce)/gi, "$1<DOT> $2")
+        .replace(/(\d)\.\s*(\d)/g, "$1<DOT>$2");
+
+      const parts = protectedText.match(/[^.!?]+[.!?]+/g) || [];
+      return parts
+        .map((s) => s.replace(/<DOT>/g, ".").trim())
+        .filter((s) => s.length >= 70 && s.length <= 185)
+        .filter((s) => !/^(Ten|Ta|To|Tito|Tato|Toto|Jeho|Její|Jejich|On|Ona|Ono|V něm|V ní|Zde|Tam|Proto|Nicméně|Avšak|Také|Dále|Později)\b/.test(s))
+        .filter((s) => !/\b(rozlišuje|rozcestník|viz též|obrázek|soubor:)\b/i.test(s));
+    }
+
+    const PLACE_SWAPS = [
+      ["Praze", "Brně"], ["Brně", "Olomouci"], ["Vídni", "Mnichově"], ["Paříži", "Lyonu"],
+      ["Londýně", "Oxfordu"], ["Berlíně", "Drážďanech"], ["Římě", "Florencii"], ["Moskvě", "Petrohradu"],
+      ["New Yorku", "Bostonu"], ["Chicagu", "Filadelfii"], ["Varšavě", "Krakově"], ["Curychu", "Basileji"],
+      ["Francii", "Itálii"], ["Itálii", "Španělsku"], ["Německu", "Rakousku"], ["Rakousku", "Švýcarsku"],
+      ["Rusku", "Polsku"], ["Anglii", "Skotsku"], ["USA", "Kanadě"], ["Japonsku", "Jižní Koreji"],
+      ["Prahy", "Brna"], ["Vídně", "Berlína"], ["Paříže", "Londýna"], ["Londýna", "Edinburghu"],
+      ["Paris", "Vienna"], ["London", "Manchester"], ["Berlin", "Munich"], ["Rome", "Florence"],
+      ["New York", "Boston"], ["France", "Italy"], ["Germany", "Austria"], ["Russia", "Poland"]
+    ];
+
+    function fabricatePlausibleLie(sentence) {
+      // Strategy 1: Swap a specific 4-digit year (1200–2020) by a plausible offset
+      const yearMatch = sentence.match(/\b(1[2-9]\d{2}|20[01]\d)\b/);
+      if (yearMatch) {
+        const origYear = parseInt(yearMatch[1], 10);
+        const offsets = [-14, -9, -7, 8, 11, 16];
+        let delta = offsets[origYear % offsets.length];
+        if (origYear + delta > 2024) delta = -Math.abs(delta);
+        const fakeYear = String(origYear + delta);
+        const mutated = sentence.replace(yearMatch[1], fakeYear);
+        return {
+          lie: mutated,
+          explanation: `Tato věta byla převzata z Wikipedie s pozměněným letopočtem (místo ${fakeYear} jde ve skutečnosti o rok ${origYear}). Původní znění: „${sentence}“`
+        };
+      }
+
+      // Strategy 2: Swap a known city or country with natural Czech declension
+      for (const [from, to] of PLACE_SWAPS) {
+        const re = new RegExp(`\\b${from}\\b`);
+        if (re.test(sentence)) {
+          const mutated = sentence.replace(re, to);
+          return {
+            lie: mutated,
+            explanation: `V původním hesle na Wikipedii je uvedeno jiné místo („${from}“ místo „${to}“). Přesné znění: „${sentence}“`
+          };
+        }
+      }
+
+      // Strategy 3: Mutate a standalone number (2–999)
+      const numMatch = sentence.match(/\b([2-9]\d{0,2})\b/);
+      if (numMatch) {
+        const origNum = parseInt(numMatch[1], 10);
+        const fakeNum = origNum > 20 ? origNum + 13 : origNum + 4;
+        const mutated = sentence.replace(numMatch[1], String(fakeNum));
+        return {
+          lie: mutated,
+          explanation: `V tvrzení byl pozměněn číselný údaj (místo ${fakeNum} uvádí Wikipedie ${origNum}). Původní znění: „${sentence}“`
+        };
+      }
+
+      // Strategy 4: Fallback swap of ordinal century or month
+      const monthMap = {
+        "ledna": "března", "února": "května", "března": "června", "dubna": "srpna",
+        "května": "října", "června": "září", "července": "listopadu", "srpna": "dubna",
+        "září": "prosince", "října": "ledna", "listopadu": "února", "prosince": "července"
+      };
+      for (const [mFrom, mTo] of Object.entries(monthMap)) {
+        const re = new RegExp(`\\b${mFrom}\\b`, "i");
+        if (re.test(sentence)) {
+          const mutated = sentence.replace(re, mTo);
+          return {
+            lie: mutated,
+            explanation: `V původním faktu z Wikipedie je uveden jiný měsíc („${mFrom}“ místo „${mTo}“). Původní znění: „${sentence}“`
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function generateLocalFromArticle(article) {
+      const candidates = splitSentences(article.extract);
+      // Skip the very first definition sentence when enough candidates exist
+      const pool = candidates.length > 5 ? candidates.slice(1) : candidates;
+      if (pool.length < 3) {
+        throw new Error(`Z hesla „${article.title}“ se nepodařilo vybrat tři vhodné samostatné věty. Zkuste jiné téma nebo Gemini API klíč.`);
+      }
+
+      // Find sentences that can be cleanly falsified
+      const falsifiable = pool
+        .map((s) => ({ sentence: s, result: fabricatePlausibleLie(s) }))
+        .filter((item) => item.result !== null);
+
+      if (!falsifiable.length) {
+        throw new Error(`Pro heslo „${article.title}“ se lokálně nepodařilo vytvořit věrohodnou lež. Zadejte Gemini API klíč v Nastavení nebo zkuste jiné téma.`);
+      }
+
+      // Pick a falsifiable sentence (randomized among top candidates) and 2 real sentences of closest matching length
+      const picked = falsifiable[Math.floor(Math.random() * Math.min(falsifiable.length, 6))];
+      const targetLen = picked.result.lie.length;
+
+      const others = pool
+        .filter((s) => s !== picked.sentence)
+        .sort((a, b) => Math.abs(a.length - targetLen) - Math.abs(b.length - targetLen));
+
+      const truth1 = others[0];
+      const truth2 = others[1];
+
+      return {
+        truths: [truth1, truth2],
+        lie: picked.result.lie,
+        explanation: picked.result.explanation
+      };
+    }
+
+    async function startTopic(rawQuery, { forceLive = false } = {}) {
+      const query = rawQuery.trim();
+      if (!query) return;
+
+      el.submitBtn.disabled = true;
+      el.randomBtn.disabled = true;
+
+      try {
+        // Use curated bank if matched, unless user forced live Wikipedia or has an API key set
+        if (!forceLive && !state.apiKey.trim()) {
+          const curated = findCuratedTopic(query);
+          if (curated) {
+            buildRoundFromData({
+              title: curated.title,
+              wikiUrl: curated.wikiUrl,
+              truths: curated.truths,
+              lie: curated.lie,
+              explanation: curated.explanation,
+              modeLabel: "Kurátorovaná banka",
+              canForceLive: true
+            });
+            return;
+          }
+        }
+
+        setStatus(`Hledám heslo „${query}“ na Wikipedii (${state.wikiLang})...`, { loading: true });
+        const article = await fetchWikipediaArticle(query, state.wikiLang);
+
+        if (state.apiKey.trim()) {
+          setStatus(`Heslo „${article.title}“ nalezeno. Vybírám dva fakty a vymýšlím třetí...`, { loading: true });
+          const aiRound = await generateWithGemini(article, state.apiKey, state.wikiLang);
+          buildRoundFromData({
+            title: article.title,
+            wikiUrl: article.url,
+            truths: aiRound.truths,
+            lie: aiRound.lie,
+            explanation: aiRound.explanation,
+            modeLabel: "Živá Wikipedie + Gemini AI",
+            canForceLive: false
+          });
+        } else {
+          setStatus(`Heslo „${article.title}“ nalezeno. Připravuji tvrzení...`, { loading: true });
+          const localRound = generateLocalFromArticle(article);
+          buildRoundFromData({
+            title: article.title,
+            wikiUrl: article.url,
+            truths: localRound.truths,
+            lie: localRound.lie,
+            explanation: localRound.explanation,
+            modeLabel: "Živá Wikipedie (lokální)",
+            canForceLive: false
+          });
+        }
+      } catch (err) {
+        setStatus(err.message || "Došlo k chybě při načítání tématu.", { error: true });
+      } finally {
+        el.submitBtn.disabled = false;
+        el.randomBtn.disabled = false;
+      }
+    }
+
+    function playRandomCurated() {
+      let idx = Math.floor(Math.random() * CURATED_TOPICS.length);
+      if (idx === state.lastCuratedIndex) {
+        idx = (idx + 1) % CURATED_TOPICS.length;
+      }
+      state.lastCuratedIndex = idx;
+      const item = CURATED_TOPICS[idx];
+      el.topicInput.value = item.title;
+      buildRoundFromData({
+        title: item.title,
+        wikiUrl: item.wikiUrl,
+        truths: item.truths,
+        lie: item.lie,
+        explanation: item.explanation,
+        modeLabel: "Kurátorovaná banka",
+        canForceLive: true
+      });
+    }
+
+    /* Events */
+    el.searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      startTopic(el.topicInput.value);
+    });
+
+    el.randomBtn.addEventListener("click", playRandomCurated);
+    el.nextRandomBtn.addEventListener("click", playRandomCurated);
+
+    el.forceLiveBtn.addEventListener("click", () => {
+      if (state.currentRound) {
+        startTopic(state.currentRound.title, { forceLive: true });
+      }
+    });
+
+    el.settingsToggle.addEventListener("click", () => {
+      const isOpen = el.settingsDrawer.classList.toggle("open");
+      el.settingsToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    el.apiKeyInput.addEventListener("input", (e) => {
+      state.apiKey = e.target.value.trim();
+      if (state.apiKey) {
+        localStorage.setItem("wiki_lie_gemini_key", state.apiKey);
+      } else {
+        localStorage.removeItem("wiki_lie_gemini_key");
+      }
+      updateSettingsUI();
+    });
+
+    el.wikiLangSelect.addEventListener("change", (e) => {
+      state.wikiLang = e.target.value;
+      localStorage.setItem("wiki_lie_lang", state.wikiLang);
+      updateSettingsUI();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === el.topicInput || document.activeElement === el.apiKeyInput) return;
+      if (e.key === "1" || e.key.toLowerCase() === "a") handleGuess(0);
+      if (e.key === "2" || e.key.toLowerCase() === "b") handleGuess(1);
+      if (e.key === "3" || e.key.toLowerCase() === "c") handleGuess(2);
+      if (e.key.toLowerCase() === "n" && state.answered) playRandomCurated();
+    });
+
+    /* Init */
+    renderQuickChips();
+    updateSettingsUI();
+    updateScoreUI();
+    playRandomCurated();
+  </script>
+</body>
+</html>
