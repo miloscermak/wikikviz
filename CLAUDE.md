@@ -22,7 +22,7 @@ Vědomostní kvíz nad libovolným heslem z Wikipedie. Hráč vidí tři tvrzen�
 ## Tři druhy kol
 
 1. **Ručně připravená otázka** (`Topics.CURATED`): pravdy, lež i vysvětlení napsané předem. Zdarma, bez AI.
-2. **S AI** (výchozí pro živá hesla): model vybere z hesla dvě fakta a třetí tvrzení si vymyslí. Každou pravdu musí doložit doslovnou citací z hesla. Funkce citace ověří, a když nesedí, kolo se složí bez AI.
+2. **S AI** (výchozí pro živá hesla): model vybere z hesla dvě fakta a třetí tvrzení si vymyslí. Každou pravdu musí doložit doslovnou citací z hesla a u lži musí ocitovat místo, které ji vyvrací. Funkce citace ověří, a když nesedí, kolo se složí bez AI.
 3. **Bez AI** (záloha, nebo když si hráč AI vypne v Nastavení): tři skutečné věty z hesla, v jedné je pozměněný rok, číslo, místo, měsíc nebo století. Po odhalení se ukáže přeškrtnutý podvrh a původní věta.
 
 Náhodné téma střídá jednu ručně připravenou otázku a dvě živá hesla. V jedné návštěvě se nic neopakuje.
@@ -34,7 +34,9 @@ Postavené stejně jako u projektu SLOVO.
 - Prohlížeč pošle na `/api/kolo` jen `{ title, lang, avoid }`: název hesla, jazyk (`cs`/`en`) a fakta z dřívějších kol stejného hesla. Text si funkce stáhne z Wikipedie sama, takže ji nejde použít na nic jiného než na kvízové kolo.
 - Klíč od OpenRouteru je na Netlify v proměnné prostředí **`OPENROUTER_API_KEY`** (označená jako secret). Do prohlížeče se nedostane. Hráč žádný klíč nezadává.
 - **Model:** `anthropic/claude-haiku-5.5` (konstanta `MODEL` ve funkci). Cena 0,10 $ za milion vstupních a 0,50 $ za milion výstupních tokenů (OpenRouter, prosinec 2026).
-- **Cena kola:** vstup je prompt a nejvýš 9 000 znaků souvislého textu hesla, tedy zhruba 3 000–4 500 tokenů. Výstup je JSON se třemi tvrzeními, kolem 300 tokenů. Kolo tak vychází zhruba na **0,0004–0,0006 $**, asi 1–1,5 haléře, a za dolar je kolem 2 000 kol. Odhad je z délky textu. Skutečnou spotřebu funkce zapisuje do logu (`[KVIZ] usage`) a uvidíš ji i v přehledu OpenRouteru pod jménem WikiKviz.
+- **Cena kola:** změřeno 14. 12. 2026 na 14 ostrých kolech: v průměru **0,0019 $**, tedy asi 4 haléře, a za dolar kolem 500 kol. Vstup má 3 000–5 600 tokenů, výstup 2 000–3 400. Většinu výstupu (1 500–2 800 tokenů) tvoří přemýšlení modelu, které se platí taky. Spotřebu každého kola funkce zapisuje do logu (`[KVIZ] usage`) a je vidět i v přehledu OpenRouteru pod jménem WikiKviz.
+- **Přemýšlení:** `REASONING_EFFORT = 'medium'`. Kolo trvá 9–15 vteřin. Na `low` model přemýšlel jen někdy: kola byla rychlejší a o čtvrtinu levnější, ale občas s kostrbatými větami nebo lží, kterou heslo nevyvrací. `MAX_TOKENS` musí mít rezervu, protože se do něj přemýšlení počítá (900 ani 4 000 nestačilo).
+- **Tvar odpovědi:** JSON schéma (`RESPONSE_FORMAT`). Na pořadí polí záleží: model nejdřív opíše citaci a teprve z ní píše tvrzení. `temperature` model nepřijímá.
 - **Ochrana kreditu:**
   - pevný limit útraty u klíče na OpenRouteru;
   - nejvýš 12 kol za minutu z jedné IP adresy (`config.rateLimit`);
@@ -75,5 +77,5 @@ Patička nese podpis AIdventu 2026, den 14, podle `snippety/aidvent-podpis.html`
 
 1. Bez AI hra hledá pozměněný údaj, ne vymyšlenou větu. Generátor nezná kontext, takže občas vyrobí moc snadnou lež („Louvre v Londýně“).
 2. Generátor je laděný na češtinu. Na anglické Wikipedii funguje hlavně na letopočtech a číslech.
-3. AI kola se sdíleným klíčem zatím nikdo nezkoušel s ostrým modelem. Funkce je otestovaná proti skutečné Wikipedii, ale s podvrženou odpovědí modelu. Po nastavení klíče ověř kvalitu lží v češtině a skutečnou cenu kola.
+3. AI kolo trvá kolem 10 vteřin. Funkce ověří, že citace v hesle opravdu jsou, ale nepozná, jestli z nich tvrzení přesně vyplývá. Občas proto může projít nepřesně převyprávěná pravda. Klíč je na Netlify jen pro ostrý web, na zkušebním nasazení (`netlify deploy` bez `--prod`) funkce vrací 503.
 4. Písmo Fraunces se stahuje z Google Fonts. Bez internetu se použije Georgia.
