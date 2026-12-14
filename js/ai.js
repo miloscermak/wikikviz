@@ -5,7 +5,7 @@
  */
 const AI = (() => {
   const ENDPOINT = "/api/kolo";
-  const TIMEOUT_MS = 25000;
+  const TIMEOUT_MS = 32000; // víc než limity ve funkci, ať o chybě rozhodne ona
 
   // Po otevření přímo z disku serverová funkce neexistuje
   const supported = location.protocol === "http:" || location.protocol === "https:";

@@ -305,7 +305,7 @@
     el.sourceBadge.dataset.kind = "loading";
     el.roundCounter.textContent = "";
     if (!keepMedia) el.topicMedia.innerHTML = `<span class="monogram is-skeleton"></span>`;
-    el.question.textContent = useAi() ? "Vybírám fakta a vymýšlím lež…" : "Vybírám věty…";
+    el.question.textContent = useAi() ? "Vybírám fakta a vymýšlím lež… Trvá to asi deset vteřin." : "Vybírám věty…";
     el.claims.innerHTML = [0, 1, 2].map(() => `
       <li><div class="claim is-skeleton" aria-hidden="true">
         <span class="claim-num"></span>
