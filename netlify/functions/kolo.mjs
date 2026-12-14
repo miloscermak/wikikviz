@@ -11,7 +11,7 @@ const MODEL = 'anthropic/claude-haiku-5.5';
 // Model před odpovědí přemýšlí a tokeny na to se počítají do limitu i do ceny.
 // Na stupni „low“ skoro nepřemýšlel a pletl si fakta (za lež vydal i pravdu),
 // proto „medium“ a limit s velkou rezervou.
-const REASONING_EFFORT = 'medium';
+const REASONING_EFFORT = 'low';
 const MAX_TOKENS = 4000;
 
 // Přesný tvar odpovědi: model nemůže vrátit nic než tenhle JSON. Na pořadí záleží:
@@ -98,11 +98,12 @@ PRAVDY (quote1, truth1, quote2, truth2)
 LEŽ (lieQuote, lie)
 - Do lieQuote opiš doslova úsek se třetím faktem.
 - Do lie napiš jednu větu (90–170 znaků), která tomu úseku jasně odporuje: podstatnou věc změň (osobu, příčinu, výsledek, místo, předmět, pořadí). Nestačí přidat něco, co v textu jen chybí, protože by to mohla být pravda.
+- Nenaznačuj v ní, jak to bylo doopravdy: žádné „a ne…“, „nikoli“, „na rozdíl od…“.
 - Lež musí být uvěřitelná: konkrétní, střízlivá, stejně dlouhá a ve stejném stylu jako pravdy. Žádné nesmysly, které prozradí selský rozum.
 - O skutečných lidech si nevymýšlej nemoci, zločiny, nevěry, sexuální život ani jiné věci, které by je urážely.
 
 VYSVĚTLENÍ (explanation)
-- 1–2 věty pro hráče: jak to bylo doopravdy. Mluv rovnou o tématu, nezmiňuj „text“, „tvrzení“ ani „citaci“.
+- 1–2 věty pro hráče: jak to bylo doopravdy s tím, o čem mluví lež. Pravdy znovu neopakuj. Mluv rovnou o tématu, nezmiňuj „text“, „tvrzení“ ani „citaci“.
 
 Každé tvrzení musí dávat smysl samo o sobě, proto v něm jmenuj, o kom nebo o čem mluví. Piš rovnou výsledné věty, bez poznámek a oprav.
 ${language}`;
