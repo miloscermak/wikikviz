@@ -9,10 +9,11 @@ import Generator from '../../js/generator.js';
 // tokenů (prosinec 2026).
 const MODEL = 'anthropic/claude-haiku-5.5';
 // Model před odpovědí přemýšlí a tokeny na to se počítají do limitu i do ceny.
-// Na stupni „low“ skoro nepřemýšlel a pletl si fakta (za lež vydal i pravdu),
-// proto „medium“ a limit s velkou rezervou.
-const REASONING_EFFORT = 'low';
-const MAX_TOKENS = 4000;
+// Na stupni „low“ přemýšlel jen někdy, a když to přeskočil, byly lži slabší a věty
+// kostrbaté. „medium“ trvá kolem 10 vteřin, ale kola jsou vyrovnaně dobrá. Na 4 000
+// tokenech se občas odpověď usekla, proto větší rezerva.
+const REASONING_EFFORT = 'medium';
+const MAX_TOKENS = 8000;
 
 // Přesný tvar odpovědi: model nemůže vrátit nic než tenhle JSON. Na pořadí záleží:
 // nejdřív opíše citaci a teprve z ní píše tvrzení. I lež vychází z citace (lieQuote),
@@ -36,7 +37,7 @@ const RESPONSE_FORMAT = {
 const TEXT_LIMIT = 9000;
 const MIN_TEXT = 400;
 const WIKI_TIMEOUT_MS = 6000;
-const UPSTREAM_TIMEOUT_MS = 20000;
+const UPSTREAM_TIMEOUT_MS = 25000;
 
 const SITE_URL = 'https://wikikviz.inspiruj.se/';
 // Wikipedie chce od serverů hlavičku, podle které pozná, kdo se ptá
