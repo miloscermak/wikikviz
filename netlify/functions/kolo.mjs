@@ -6,10 +6,29 @@
 import Generator from '../../js/generator.js';
 
 // Claude Haiku 5.5: 0,10 $ za milion vstupních a 0,50 $ za milion výstupních
-// tokenů (prosinec 2026). Jedno kolo vychází zhruba na 0,0006 $.
+// tokenů (prosinec 2026).
 const MODEL = 'anthropic/claude-haiku-5.5';
-const MAX_TOKENS = 900;
-const TEMPERATURE = 0.8;
+// Model před odpovědí přemýšlí a tokeny na to se počítají do limitu i do ceny.
+// Ve výchozím stupni „medium“ spotřeboval na přemýšlení 900 tokenů a na kolo
+// nezbylo nic, proto „low“ a limit s velkou rezervou.
+const REASONING_EFFORT = 'low';
+const MAX_TOKENS = 4000;
+
+// Přesný tvar odpovědi: model nemůže vrátit nic než tenhle JSON
+const ROUND_FIELDS = ['truth1', 'quote1', 'truth2', 'quote2', 'lie', 'explanation'];
+const RESPONSE_FORMAT = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'kvizove_kolo',
+    strict: true,
+    schema: {
+      type: 'object',
+      properties: Object.fromEntries(ROUND_FIELDS.map((field) => [field, { type: 'string' }])),
+      required: ROUND_FIELDS,
+      additionalProperties: false,
+    },
+  },
+};
 
 // Modelu posíláme nejvýš tolik znaků souvislého textu hesla
 const TEXT_LIMIT = 9000;
@@ -163,7 +182,8 @@ export default async (request) => {
       body: JSON.stringify({
         model: MODEL,
         max_tokens: MAX_TOKENS,
-        temperature: TEMPERATURE,
+        reasoning: { effort: REASONING_EFFORT },
+        response_format: RESPONSE_FORMAT,
         messages: [
           { role: 'system', content: systemPrompt(lang) },
           { role: 'user', content: userPrompt(article.title, article.text, avoid) },
@@ -192,21 +212,34 @@ export default async (request) => {
     return reply(502, { error: 'upstream', status: upstream.status });
   }
 
-  const data = await upstream.json();
+  // I při stavu 200 může být odpověď nepoužitelná. Důvod zapíšeme do logu.
+  const reject = (error, detail) => {
+    console.log('[KVIZ] zamítnuto', error, article.title, detail);
+    return reply(422, { error });
+  };
+
+  let data;
+  try {
+    data = await upstream.json();
+  } catch {
+    return reply(504, { error: 'timeout' });
+  }
+  const choice = data.choices?.[0];
   console.log('[KVIZ] usage', JSON.stringify(data.usage));
 
   let parsed;
   try {
-    parsed = parseJson(data.choices?.[0]?.message?.content || '');
+    parsed = parseJson(choice?.message?.content || '');
   } catch {
-    return reply(422, { error: 'format' });
+    return reject('format', `finish_reason: ${choice?.finish_reason}`);
   }
 
   const { truth1, truth2, quote1, quote2, lie, explanation } = parsed;
-  if (![truth1, truth2, lie].every(isClaim)) return reply(422, { error: 'format' });
-  if (!isQuoted(quote1 || '', article.text) || !isQuoted(quote2 || '', article.text)) {
-    return reply(422, { error: 'unverified' });
+  if (![truth1, truth2, lie].every(isClaim)) {
+    return reject('format', `délky: ${[truth1, truth2, lie].map((c) => String(c || '').length)}`);
   }
+  const badQuote = [quote1, quote2].find((quote) => !isQuoted(quote || '', article.text));
+  if (badQuote !== undefined) return reject('unverified', badQuote);
 
   return reply(200, {
     truths: [
