@@ -60,13 +60,14 @@ const AI = (() => {
     if (!resp.ok) throw errorFor(resp.status, data.error);
 
     const [first, second] = data.truths || [];
-    if (!first || !second || !data.lie) throw aiError("AI vrátila neúplné kolo.");
+    if (!first || !second || !data.lie?.text) throw aiError("AI vrátila neúplné kolo.");
 
     return {
       claims: Generator.shuffle([
         { text: first.text, isLie: false, quote: first.quote },
         { text: second.text, isLie: false, quote: second.quote },
-        { text: data.lie, isLie: true }
+        // Citace u lži po odhalení ukáže, jak to na Wikipedii stojí doopravdy
+        { text: data.lie.text, isLie: true, quote: data.lie.quote }
       ]),
       explanation: data.explanation || "Tohle tvrzení si vymyslela AI tak, aby znělo stejně věrohodně jako fakta z Wikipedie.",
       facts: [first.text, second.text]
