@@ -50,7 +50,7 @@ Proč OpenRouter a ne přímo Gemini jako v první verzi: jeden účet s limitem
 
 - Stripe Payment Link je v `DONATE_URL` v `js/app.js`. Je stejný jako u projektu SLOVO. Odkazy s atributem `data-donate` dostanou adresu až ze skriptu.
 - Odkaz na příspěvek je na třech místech:
-  1. Tlačítko „Podpořit kvíz“ v hlavičce vidí každý hned po příchodu.
+  1. Tlačítko „Podpořit kvíz“ v hlavičce i s krátkým vysvětlením (text napsal Miloš) vidí každý hned po příchodu.
   2. Velká výzva „Baví vás to? Podpořte provoz kvízu“ pod kolem se ukáže po třetím zodpovězeném kole (`SUPPORT_AFTER_ROUNDS`). Je pro hráče, které kvíz baví. Tlačítko „Teď ne“ ji skryje do příští návštěvy. Kdo klikne na příspěvek, toho výzva 60 dní neotravuje (`SUPPORT_QUIET_DAYS`, v `localStorage` klíč `wikikviz.supported`). Když dojde kredit, výzva se ukáže vždycky.
   3. Odkaz „Přispět na provoz“ je v patičce.
 - Peníze jdou na Stripe účet. Kredit na OpenRouteru se sám nedobíjí.

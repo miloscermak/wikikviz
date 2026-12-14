@@ -1313,15 +1313,26 @@ kbd {
 
 /* ---------- Příspěvek na provoz ---------- */
 
-.masthead-side {
+/* Řádek v hlavičce: proč kvíz něco stojí a tlačítko. Vidí ho každý hned po příchodu. */
+.support-line {
+  flex-basis: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
 }
 
-/* Trvalý odkaz v hlavičce: vidí ho každý hned po příchodu */
+.support-hint {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
 .support-pill {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1536,8 +1547,9 @@ a.aidvent-signature:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .masthead-side {
-    width: 100%;
+  .support-line {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .support {

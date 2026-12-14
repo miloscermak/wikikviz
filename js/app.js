@@ -117,10 +117,8 @@
     local: "Ve které větě je pozměněný údaj?"
   };
 
-  const HEADLINES = {
-    right: ["Odhaleno.", "Přesně tak.", "Lež má krátké nohy.", "Trefa."],
-    wrong: ["Vedle. Tahle věta je pravdivá.", "Tahle je bohužel pravdivá.", "Realita bývá podivnější než fikce."]
-  };
+  // Jen prostý výsledek. Vtipnější hlášky se občas tloukly s obsahem tvrzení.
+  const HEADLINES = { right: "Dobře!", wrong: "Špatně" };
 
   const CHANGE_LABELS = {
     year: "letopočet",
@@ -348,7 +346,7 @@
   function renderVerdict(round) {
     el.verdict.hidden = false;
     el.verdict.dataset.result = round.correct ? "right" : "wrong";
-    el.verdictTitle.textContent = round.headline;
+    el.verdictTitle.textContent = round.correct ? HEADLINES.right : HEADLINES.wrong;
 
     let body = "";
     if (round.kind === "local") {
@@ -376,7 +374,6 @@
 
     round.picked = index;
     round.correct = round.claims[index].isLie;
-    round.headline = pick(round.correct ? HEADLINES.right : HEADLINES.wrong);
 
     state.score.total++;
     if (round.correct) {
